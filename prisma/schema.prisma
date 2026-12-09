@@ -1,0 +1,74 @@
+generator client {
+  provider = "prisma-client-js"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Role {
+  user
+  admin
+}
+
+enum LeaveStatus {
+  pending
+  approved
+  rejected
+}
+
+model User {
+  id             Int            @id @default(autoincrement())
+  email          String         @unique @db.VarChar(254)
+  name           String         @db.VarChar(120)
+  passwordHash   String
+  role           Role           @default(user)
+  employee       Employee?
+  requestedLeave LeaveRequest[] @relation("LeaveRequester")
+  reviewedLeave  LeaveRequest[] @relation("LeaveReviewer")
+  createdAt      DateTime       @default(now())
+}
+
+model Department {
+  id        Int        @id @default(autoincrement())
+  name      String     @unique @db.VarChar(120)
+  employees Employee[]
+}
+
+model Employee {
+  id            Int            @id @default(autoincrement())
+  fullName      String         @db.VarChar(120)
+  position      String         @db.VarChar(120)
+  workEmail     String         @unique @db.VarChar(254)
+  hiredOn       DateTime       @db.Date
+  departmentId  Int
+  department    Department     @relation(fields: [departmentId], references: [id], onDelete: Restrict)
+  userId        Int?           @unique
+  user          User?          @relation(fields: [userId], references: [id], onDelete: SetNull)
+  leaveRequests LeaveRequest[]
+  createdAt     DateTime       @default(now())
+
+  @@index([departmentId])
+}
+
+model LeaveRequest {
+  id            Int         @id @default(autoincrement())
+  employeeId    Int
+  employee      Employee    @relation(fields: [employeeId], references: [id], onDelete: Restrict)
+  requestedById Int?
+  requestedBy   User?       @relation("LeaveRequester", fields: [requestedById], references: [id], onDelete: SetNull)
+  startsOn      DateTime    @db.Date
+  endsOn        DateTime    @db.Date
+  comment       String?     @db.VarChar(500)
+  status        LeaveStatus @default(pending)
+  reviewComment String?     @db.VarChar(500)
+  reviewedById  Int?
+  reviewedBy    User?       @relation("LeaveReviewer", fields: [reviewedById], references: [id], onDelete: SetNull)
+  reviewedAt    DateTime?
+  createdAt     DateTime    @default(now())
+
+  @@index([employeeId, createdAt])
+  @@index([requestedById, createdAt])
+  @@index([status, createdAt])
+}

@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="ru" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark light">
+  <title>Штат — учёт сотрудников</title>
+  <link rel="icon" href="/favicon.ico">
+  <script src="/initial-state.js"></script>
+  <link rel="stylesheet" href="/style.css">
+  <script type="module" src="/app.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand"><span class="brand-mark" aria-hidden="true"></span><span>Штат</span></div>
+    <span class="app-label">Система учёта сотрудников</span>
+    <div class="theme-picker" role="group" aria-label="Тема оформления">
+      <button type="button" data-theme-option="dark" aria-label="Тёмная тема" aria-pressed="true"><span class="swatch dark" aria-hidden="true"></span>Тёмная</button>
+      <button type="button" data-theme-option="light" aria-label="Светлая тема" aria-pressed="false"><span class="swatch light" aria-hidden="true"></span>Светлая</button>
+    </div>
+  </header>
+
+  <main id="auth-screen" class="auth-screen">
+    <div class="auth-layout">
+      <div class="auth-art">
+        <img src="/archive.webp" alt="" width="1100" height="1100" fetchpriority="high">
+        <div class="art-heading">Кадровый<br>учёт<span class="art-period" aria-hidden="true">.</span></div>
+      </div>
+      <section class="auth-card" aria-labelledby="auth-title">
+        <h1 id="auth-title">Вход в Штат</h1>
+        <noscript><p class="notice">Для входа включите JavaScript в браузере.</p></noscript>
+        <form id="auth-form" class="stack" method="post">
+          <label id="name-field" hidden>Имя<input name="name" autocomplete="name" maxlength="120"></label>
+          <label>Электронная почта<input name="email" type="email" autocomplete="username" placeholder="name@company.ru" maxlength="254" required></label>
+          <div class="password-field">
+            <label for="auth-password">Пароль</label>
+            <div class="password-control">
+              <input id="auth-password" name="password" type="password" autocomplete="current-password" minlength="1" maxlength="128" required>
+              <button id="password-toggle" class="password-toggle" type="button" aria-label="Показать пароль" aria-controls="auth-password" title="Показать пароль"><span class="icon icon-eye" aria-hidden="true"></span></button>
+            </div>
+            <span id="password-hint" class="field-help" hidden>От 8 до 128 символов</span>
+          </div>
+          <p id="auth-error" class="form-error" role="alert" hidden></p>
+          <p id="auth-notice" class="muted" role="status" hidden></p>
+          <button id="auth-submit" class="button primary" type="submit">Войти</button>
+          <button id="auth-switch" class="auth-switch" type="button">Создать аккаунт</button>
+        </form>
+      </section>
+      <section id="session-restore" class="auth-card" aria-labelledby="restore-title">
+        <h1 id="restore-title">Ваш кабинет</h1>
+        <p id="restore-message" class="muted" role="status">Открываем кабинет…</p>
+        <div id="restore-actions" class="stack" hidden>
+          <button id="restore-retry" class="button primary" type="button">Повторить</button>
+          <button id="restore-login" class="auth-switch" type="button">Войти в другой аккаунт</button>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <div id="workspace" class="workspace" hidden>
+    <aside class="sidebar">
+      <nav class="navigation" aria-label="Разделы">
+        <button type="button" data-view="employees" aria-current="page"><span class="icon icon-directory" aria-hidden="true"></span><span>Сотрудники</span></button>
+        <button type="button" data-view="profile"><span class="icon icon-profile" aria-hidden="true"></span><span>Мой профиль</span></button>
+        <button type="button" data-view="requests"><span class="icon icon-calendar" aria-hidden="true"></span><span id="requests-nav-label">Мои заявки</span></button>
+      </nav>
+      <div class="account">
+        <div class="avatar" id="account-avatar" aria-hidden="true"></div>
+        <div class="account-name"><strong id="account-name"></strong><span id="account-role"></span></div>
+        <button id="logout" class="button text-button" type="button">Выйти</button>
+      </div>
+    </aside>
+
+    <main class="content">
+      <header class="section-heading">
+        <div><h1 id="section-title">Сотрудники</h1><p id="section-summary" class="muted" aria-live="polite"></p></div>
+        <button id="section-action" class="button primary add-action" type="button" hidden></button>
+      </header>
+      <p id="page-notice" class="notice" role="status" hidden></p>
+      <div id="page-error" class="notice error-notice" hidden>
+        <p id="page-error-text" role="alert"></p>
+        <button id="page-retry" type="button" class="button">Повторить</button>
+      </div>
+
+      <section id="employees-view" aria-labelledby="section-title">
+        <form id="employees-filter" class="filters" role="search" aria-label="Поиск сотрудников">
+          <label class="search-field"><span class="field-label">Поиск</span><span class="search-control"><span class="icon icon-search" aria-hidden="true"></span><input type="search" name="q" maxlength="100" aria-label="Поиск по имени или должности" placeholder="Имя или должность"></span></label>
+          <div>
+            <label for="directory-department" class="field-label">Отдел</label>
+            <select id="directory-department" name="departmentId"><option value="">Все отделы</option></select>
+          </div>
+          <div>
+            <label for="directory-sort" class="field-label">Сортировка</label>
+            <select id="directory-sort" name="sort">
+              <option value="fullName:asc">ФИО А–Я</option>
+              <option value="fullName:desc">ФИО Я–А</option>
+              <option value="department:asc">По отделу</option>
+              <option value="position:asc">По должности</option>
+            </select>
+          </div>
+        </form>
+        <div id="directory-results" class="table-area" aria-busy="false">
+          <table aria-label="Справочник сотрудников" role="table">
+            <thead role="rowgroup"><tr role="row">
+              <th scope="col">Сотрудник</th>
+              <th scope="col">Отдел</th>
+              <th scope="col" data-admin-only>Рабочая почта</th>
+              <th scope="col" data-admin-only>Действия</th>
+            </tr></thead>
+            <tbody id="employee-rows" role="rowgroup"></tbody>
+          </table>
+        </div>
+        <div id="employee-empty" class="empty-state" hidden>
+          <span class="empty-icon icon icon-search" aria-hidden="true"></span>
+          <h2>Сотрудники не найдены</h2>
+          <button id="clear-filters" class="button" type="button" hidden>Сбросить фильтры</button>
+        </div>
+        <nav id="directory-pagination" class="directory-pagination" aria-label="Страницы сотрудников" hidden>
+          <p id="directory-page-label" class="muted" aria-live="polite"></p>
+          <div class="pagination-controls">
+            <button id="directory-previous" class="button" type="button" aria-label="Предыдущая страница" aria-controls="directory-results">Назад</button>
+            <button id="directory-next" class="button" type="button" aria-label="Следующая страница" aria-controls="directory-results">Вперёд</button>
+          </div>
+        </nav>
+      </section>
+
+      <section id="profile-view" aria-labelledby="section-title" hidden>
+        <div id="profile-details"></div>
+      </section>
+      <section id="requests-view" aria-labelledby="section-title" hidden>
+        <div id="request-list" class="request-list"></div>
+      </section>
+    </main>
+  </div>
+
+  <dialog id="employee-dialog" aria-labelledby="employee-dialog-title">
+    <form id="employee-form" class="stack" method="post">
+      <h2 id="employee-dialog-title">Добавить сотрудника</h2>
+      <label>ФИО<input name="fullName" maxlength="120" required></label>
+      <label>Должность<input name="position" maxlength="120" required></label>
+      <div class="form-columns">
+        <label>Отдел<select id="employee-department" name="departmentId" required></select></label>
+        <label>Дата приёма<input name="hiredOn" type="date" required></label>
+      </div>
+      <label>Рабочая почта<input name="workEmail" type="email" maxlength="254" required></label>
+      <label>Почта аккаунта<input name="accountEmail" type="email" maxlength="254" aria-describedby="account-email-help">
+        <span id="account-email-help" class="field-help">Укажите почту, с которой сотрудник зарегистрировался, чтобы открыть ему профиль и заявки.</span>
+      </label>
+      <p class="form-error" role="alert" hidden></p>
+      <div class="dialog-actions"><button class="button" type="button" data-close-dialog>Отмена</button><button class="button primary" type="submit">Сохранить</button></div>
+    </form>
+  </dialog>
+
+  <dialog id="delete-dialog" aria-labelledby="delete-dialog-title">
+    <form id="delete-form" class="stack" method="post">
+      <h2 id="delete-dialog-title">Удалить сотрудника?</h2>
+      <p id="delete-details"></p>
+      <p class="form-error" role="alert" hidden></p>
+      <div class="dialog-actions"><button class="button" type="button" data-close-dialog>Отмена</button><button class="button danger" type="submit">Удалить</button></div>
+    </form>
+  </dialog>
+
+  <dialog id="leave-dialog" aria-labelledby="leave-dialog-title">
+    <form id="leave-form" class="stack" method="post">
+      <h2 id="leave-dialog-title">Заявка на отпуск</h2>
+      <div class="form-columns">
+        <label>Первый день<input name="startsOn" type="date" required></label>
+        <label>Последний день<input name="endsOn" type="date" required></label>
+      </div>
+      <label>Комментарий <span class="field-help">по желанию</span><textarea name="comment" rows="3" maxlength="500"></textarea></label>
+      <p class="form-error" role="alert" hidden></p>
+      <div class="dialog-actions"><button class="button" type="button" data-close-dialog>Отмена</button><button class="button primary" type="submit">Отправить</button></div>
+    </form>
+  </dialog>
+
+  <dialog id="decision-dialog" aria-labelledby="decision-dialog-title">
+    <form id="decision-form" class="stack" method="post">
+      <h2 id="decision-dialog-title">Решение по заявке</h2>
+      <p id="decision-details" class="muted"></p>
+      <label>Комментарий сотруднику <span class="field-help">по желанию</span><textarea name="reviewComment" maxlength="500" rows="3"></textarea></label>
+      <p class="form-error" role="alert" hidden></p>
+      <div class="dialog-actions"><button class="button" type="button" data-close-dialog>Отмена</button><button id="decision-submit" class="button primary" type="submit">Подтвердить</button></div>
+    </form>
+  </dialog>
+</body>
+</html>
